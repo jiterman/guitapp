@@ -2,6 +2,8 @@
 FROM amazoncorretto:21 AS build
 WORKDIR /home/app
 
+RUN yum install -y findutils && yum clean all
+
 COPY . .
 
 RUN chmod +x gradlew && ./gradlew build -x test --no-daemon
