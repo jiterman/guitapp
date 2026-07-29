@@ -22,6 +22,13 @@ import org.fiuba.guitapp.exception.ErrorCode;
 import org.fiuba.guitapp.model.NotificationFrequency;
 import org.fiuba.guitapp.model.User;
 import org.fiuba.guitapp.model.UserStatus;
+import org.fiuba.guitapp.repository.CategoryRuleRepository;
+import org.fiuba.guitapp.repository.ExpenseRepository;
+import org.fiuba.guitapp.repository.IncomeRepository;
+import org.fiuba.guitapp.repository.MonthlyAiSummaryRepository;
+import org.fiuba.guitapp.repository.NotificationRepository;
+import org.fiuba.guitapp.repository.RecurringExpenseRepository;
+import org.fiuba.guitapp.repository.RecurringIncomeRepository;
 import org.fiuba.guitapp.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +68,27 @@ class UserServiceTests {
 
     @Mock
     private UserNotificationService userNotificationService;
+
+    @Mock
+    private ExpenseRepository expenseRepository;
+
+    @Mock
+    private IncomeRepository incomeRepository;
+
+    @Mock
+    private RecurringExpenseRepository recurringExpenseRepository;
+
+    @Mock
+    private RecurringIncomeRepository recurringIncomeRepository;
+
+    @Mock
+    private NotificationRepository notificationRepository;
+
+    @Mock
+    private CategoryRuleRepository categoryRuleRepository;
+
+    @Mock
+    private MonthlyAiSummaryRepository monthlyAiSummaryRepository;
 
     private User testUser;
     private String testEmail = "test@example.com";
@@ -886,6 +914,59 @@ class UserServiceTests {
         assertNull(testUser.getTargetSavings());
         assertFalse(testUser.isOnboardingCompleted());
         verify(userRepository, times(1)).save(testUser);
+    }
+
+    @Test
+    void clearMovements_ShouldDeleteExpensesIncomesAndSummaries_WhenUserExists() {
+        when(userRepository.findByEmail(testEmail)).thenReturn(Optional.of(testUser));
+
+        userService.clearMovements(testEmail);
+
+        verify(expenseRepository).deleteAllByUser(testUser);
+        verify(incomeRepository).deleteAllByUser(testUser);
+        verify(monthlyAiSummaryRepository).deleteAllByUser(testUser);
+        verify(recurringExpenseRepository, never()).deleteAllByUser(any());
+        verify(recurringIncomeRepository, never()).deleteAllByUser(any());
+        verify(notificationRepository, never()).deleteByUser(any());
+        verify(categoryRuleRepository, never()).deleteAllByUser(any());
+    }
+
+    @Test
+    void clearMovements_ShouldThrowAuthException_WhenUserNotFound() {
+        when(userRepository.findByEmail(testEmail)).thenReturn(Optional.empty());
+
+        AuthException ex = assertThrows(AuthException.class,
+                () -> userService.clearMovements(testEmail));
+
+        assertEquals(ErrorCode.USER_NOT_FOUND, ex.getErrorCode());
+        verify(expenseRepository, never()).deleteAllByUser(any());
+    }
+
+    @Test
+    void clearAllRecords_ShouldDeleteAllUserData_WhenUserExists() {
+        when(userRepository.findByEmail(testEmail)).thenReturn(Optional.of(testUser));
+
+        userService.clearAllRecords(testEmail);
+
+        verify(expenseRepository).deleteAllByUser(testUser);
+        verify(incomeRepository).deleteAllByUser(testUser);
+        verify(recurringExpenseRepository).deleteAllByUser(testUser);
+        verify(recurringIncomeRepository).deleteAllByUser(testUser);
+        verify(notificationRepository).deleteByUser(testUser);
+        verify(categoryRuleRepository).deleteAllByUser(testUser);
+        verify(monthlyAiSummaryRepository).deleteAllByUser(testUser);
+    }
+
+    @Test
+    void clearAllRecords_ShouldThrowAuthException_WhenUserNotFound() {
+        when(userRepository.findByEmail(testEmail)).thenReturn(Optional.empty());
+
+        AuthException ex = assertThrows(AuthException.class,
+                () -> userService.clearAllRecords(testEmail));
+
+        assertEquals(ErrorCode.USER_NOT_FOUND, ex.getErrorCode());
+        verify(expenseRepository, never()).deleteAllByUser(any());
+        verify(incomeRepository, never()).deleteAllByUser(any());
     }
 
     @Test

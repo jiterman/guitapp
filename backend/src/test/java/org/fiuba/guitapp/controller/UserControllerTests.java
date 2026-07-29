@@ -476,6 +476,48 @@ class UserControllerTests {
     }
 
     @Test
+    void clearMovements_ShouldReturnNoContent() throws Exception {
+        doNothing().when(userService).clearMovements("test@example.com");
+
+        mockMvc.perform(delete("/api/users/me/movements").param("email", "test@example.com"))
+                .andExpect(status().isNoContent());
+
+        verify(userService, times(1)).clearMovements("test@example.com");
+    }
+
+    @Test
+    void clearMovements_ShouldReturnBadRequest_WhenUserNotFound() throws Exception {
+        doThrow(new org.fiuba.guitapp.exception.AuthException(
+                org.fiuba.guitapp.exception.ErrorCode.USER_NOT_FOUND, "User not found"))
+                .when(userService)
+                .clearMovements("test@example.com");
+
+        mockMvc.perform(delete("/api/users/me/movements").param("email", "test@example.com"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void clearAllRecords_ShouldReturnNoContent() throws Exception {
+        doNothing().when(userService).clearAllRecords("test@example.com");
+
+        mockMvc.perform(delete("/api/users/me/records").param("email", "test@example.com"))
+                .andExpect(status().isNoContent());
+
+        verify(userService, times(1)).clearAllRecords("test@example.com");
+    }
+
+    @Test
+    void clearAllRecords_ShouldReturnBadRequest_WhenUserNotFound() throws Exception {
+        doThrow(new org.fiuba.guitapp.exception.AuthException(
+                org.fiuba.guitapp.exception.ErrorCode.USER_NOT_FOUND, "User not found"))
+                .when(userService)
+                .clearAllRecords("test@example.com");
+
+        mockMvc.perform(delete("/api/users/me/records").param("email", "test@example.com"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void resetOnboarding_ShouldReturnNoContent_WhenUserExists() throws Exception {
         doNothing().when(userService).resetOnboarding("test@example.com");
 

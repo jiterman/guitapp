@@ -14,4 +14,5 @@ public interface RecurringIncomeRepository extends JpaRepository<RecurringIncome
 
     List<RecurringIncome> findAllByActiveTrueAndNextOccurrenceLessThanEqual(LocalDate date);
 
+    void deleteAllByUser(User user);
 }

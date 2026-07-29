@@ -166,6 +166,18 @@ public class UserController {
                         "data", updated));
     }
 
+    @DeleteMapping("/me/movements")
+    public ResponseEntity<Void> clearMovements(@RequestParam String email) {
+        userService.clearMovements(email);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/me/records")
+    public ResponseEntity<Void> clearAllRecords(@RequestParam String email) {
+        userService.clearAllRecords(email);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/me/expenses-structure")
     public ResponseEntity<?> updateExpensesStructure(
             Principal principal,

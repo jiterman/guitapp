@@ -15,4 +15,6 @@ public interface CategoryRuleRepository extends JpaRepository<CategoryRule, Long
     List<CategoryRule> findByUser(User user);
 
     Optional<CategoryRule> findByUserAndCategory(User user, ExpenseCategory category);
+
+    void deleteAllByUser(User user);
 }

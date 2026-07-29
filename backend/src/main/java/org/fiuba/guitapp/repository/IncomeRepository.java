@@ -16,4 +16,5 @@ public interface IncomeRepository extends JpaRepository<Income, UUID> {
 
     List<Income> findAllByUser(User user);
 
+    void deleteAllByUser(User user);
 }
