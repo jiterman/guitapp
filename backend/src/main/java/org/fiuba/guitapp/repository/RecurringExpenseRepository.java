@@ -13,4 +13,6 @@ public interface RecurringExpenseRepository extends JpaRepository<RecurringExpen
     List<RecurringExpense> findAllByUserOrderByStartDateDesc(User user);
 
     List<RecurringExpense> findAllByActiveTrueAndNextOccurrenceLessThanEqual(LocalDate date);
+
+    void deleteAllByUser(User user);
 }

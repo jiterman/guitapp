@@ -16,4 +16,5 @@ public interface ExpenseRepository extends JpaRepository<Expense, UUID> {
 
     List<Expense> findAllByUser(User user);
 
+    void deleteAllByUser(User user);
 }

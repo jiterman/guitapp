@@ -16,6 +16,13 @@ import org.fiuba.guitapp.exception.ErrorCode;
 import org.fiuba.guitapp.model.NotificationChannel;
 import org.fiuba.guitapp.model.NotificationFrequency;
 import org.fiuba.guitapp.model.User;
+import org.fiuba.guitapp.repository.CategoryRuleRepository;
+import org.fiuba.guitapp.repository.ExpenseRepository;
+import org.fiuba.guitapp.repository.IncomeRepository;
+import org.fiuba.guitapp.repository.MonthlyAiSummaryRepository;
+import org.fiuba.guitapp.repository.NotificationRepository;
+import org.fiuba.guitapp.repository.RecurringExpenseRepository;
+import org.fiuba.guitapp.repository.RecurringIncomeRepository;
 import org.fiuba.guitapp.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,6 +43,13 @@ public class UserService {
     private final OtpService otpService;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final ExpenseRepository expenseRepository;
+    private final IncomeRepository incomeRepository;
+    private final RecurringExpenseRepository recurringExpenseRepository;
+    private final RecurringIncomeRepository recurringIncomeRepository;
+    private final NotificationRepository notificationRepository;
+    private final CategoryRuleRepository categoryRuleRepository;
+    private final MonthlyAiSummaryRepository monthlyAiSummaryRepository;
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     public UserProfileResponse getUserProfile(String email) {
@@ -309,6 +323,30 @@ public class UserService {
         userRepository.save(user);
 
         return toUserProfileResponse(user);
+    }
+
+    @Transactional
+    public void clearMovements(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthException(ErrorCode.USER_NOT_FOUND, "User not found"));
+
+        expenseRepository.deleteAllByUser(user);
+        incomeRepository.deleteAllByUser(user);
+        monthlyAiSummaryRepository.deleteAllByUser(user);
+    }
+
+    @Transactional
+    public void clearAllRecords(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthException(ErrorCode.USER_NOT_FOUND, "User not found"));
+
+        expenseRepository.deleteAllByUser(user);
+        incomeRepository.deleteAllByUser(user);
+        recurringExpenseRepository.deleteAllByUser(user);
+        recurringIncomeRepository.deleteAllByUser(user);
+        notificationRepository.deleteByUser(user);
+        categoryRuleRepository.deleteAllByUser(user);
+        monthlyAiSummaryRepository.deleteAllByUser(user);
     }
 
     @Transactional

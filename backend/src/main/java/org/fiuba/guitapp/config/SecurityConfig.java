@@ -32,6 +32,10 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/users/onboarding")
                         .permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/me/movements")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/me/records")
+                        .permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/summary/monthly/ai-summary")
                         .permitAll()
                         .requestMatchers(
